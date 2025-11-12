@@ -1,0 +1,5 @@
+<%statusFilter.forEach(status => { %>
+  <a class="btn btn-outline-secondary <%= status.class%>" href="<%= status.link %>">
+    <%=status.name %> (<%=status.count%>)
+  </a>
+<% }) %>

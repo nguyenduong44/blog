@@ -1,0 +1,74 @@
+<main class="container">
+  <h2> <%= title%> </h2>
+        
+  <% if (error_msg && error_msg.length > 0) { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <%- error_msg[0] %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <form action="<%= action%>" method="POST" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label for="name" class="form-label">Product Name</label>
+      <input type="text" id="name" name="name" class="form-control" value="<%= item?.name%>"  />
+    </div>
+
+    <div class="mb-3">
+      <label for="status" class="form-label">Status</label>
+      <select id="status" name="status" class="form-select" >
+        <option value="active" <%= item?.status === 'active' ? "selected" : ""%> >Active</option>
+        <option value="inactive" <%= item?.status === 'inactive' ? "selected" : ""%> >Inactive</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="ordering" class="form-label">Ordering</label>
+      <input type="number" id="ordering" name="ordering" class="form-control" value="<%= item?.ordering %>" value="<%= item?.ordering%>"  />
+    </div>
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Price</label>
+      <input type="text" id="name" name="price" class="form-control" value="<%= item?.price%>"  />
+    </div>
+    
+    <div class="mb-3">
+      <label for="formFile" class="form-label">Image</label>
+      <div class="mb-2">
+        <img id="previewImage"
+          src="<%= item?.image ? item.image : '#' %>" 
+          alt="Preview"
+          style = "<%= item?.image ? '' : 'display: none;'%> max-width: 150px;"
+        >
+      </div>    
+      <input class="form-control" type="file" id="formFile" name="image">
+    </div>
+
+    <div class="mb-3">
+      <textarea name="content" id="editor1" rows="10" cols="80"><%= item?.content%></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success"> <%= buttonText%> </button>
+    <a href="/admin/product" class="btn btn-secondary">Cancel</a>
+  </form>
+</main>
+<script>
+  CKEDITOR.replace( 'editor1' );
+  const fileInput = document.getElementById("formFile");
+  const previewImg = document.getElementById("previewImage");
+
+  fileInput.addEventListener("change", function (event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        previewImg.src = e.target.result;
+        previewImg.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    } else {
+      previewImg.src = "#";
+      previewImg.style.display = "none";
+    }
+  });
+</script>

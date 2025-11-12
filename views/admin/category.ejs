@@ -1,0 +1,129 @@
+<h2>Category Management</h2>
+
+<%- include('../helpers/flash') %>
+
+<!-- Search & Filter with Sort -->
+<div class="d-flex justify-content-between mb-3">
+  <form action="/admin/category/<%= currentStatus%>" method="GET" class="d-flex gap-2 align-items-center w-100">
+    <input type="hidden" name="sortField" value="<%= sortField%>">
+    <input type="hidden" name="sortOrder" value="<%= sortOrder%>">
+    <input
+      type="text"
+      id="search"
+      name="search"
+      value="<%= search || '' %>"
+      class="form-control w-50"
+      placeholder="Search Category..."
+    />
+    <div class="d-flex align-items-center ms-2">
+      <label class="me-2">Sort by:</label>
+      <div class="btn-group">
+        <%- include('../helpers/filter-statusHelper', {statusFilter: statusFilter})%>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary ms-2">Search</button>
+    <% if (search) { %>
+      <a href="/admin/category/<%= currentStatus%>" class="btn btn-danger">Clear</a>
+    <% } %>
+  </form>
+</div>
+
+<!-- Add Category button -->
+<div class="w-100 d-flex justify-content-end mb-3">
+  <a href="/admin/category/form" class="btn btn-outline-primary">Add Category</a>
+</div>
+
+<!-- Category Table with Bulk Actions -->
+<form action="/admin/category/bulk-action" method="POST" data-bulk-form>
+  <!-- Bulk Action Dropdown -->
+  <div class="d-flex gap-2 mb-2">
+    <select name="bulkAction" class="form-select w-25">
+      <option value="">Bulk Action</option>
+      <option value="active">Set Active</option>
+      <option value="inactive">Set Inactive</option>
+      <option value="reorder">Change Ordering</option>
+      <option value="delete">Delete</option>
+    </select>
+    <button type="submit" class="btn btn-secondary actionButton">Apply</button>
+  </div>
+  <table class="table table-bordered table-striped">
+      <thead class="table-dark">
+          <tr>
+              <th class="w-5"><input type="checkbox" id="select-all"></th>
+              <th class="w-5">ID</th>
+              <th class="w-25">Name
+                <a href="?sortField=name&sortOrder=<%= sortField === "name" && sortOrder === "asc" ? "desc" : "asc"%>&search=<%= search || ''%>&page=<%= pagination.currentPage %>" >
+                  <% if (sortField === "name") { %>
+                    <i class="fas fa-sort-<%= sortOrder === "asc"? "up" : "down" %>" ></i>
+                  <%} else {%>
+                    <i class="fas fa-sort"></i>
+                  <%}%>
+                </a>
+              </th>
+              <th class="w-15">Slug</th>
+              <th class="w-10">Status
+                <a href="?sortField=status&sortOrder=<%= sortField === "status" && sortOrder === "asc" ? "desc" : "asc"%>&search=<%= search || ''%>&page=<%= pagination.currentPage %>">
+                  <% if (sortField === "status") { %>
+                    <i class="fas fa-sort-<%= sortOrder === "asc"? "up" : "down" %>" ></i>
+                  <%} else {%>
+                    <i class="fas fa-sort"></i>
+                  <%}%>
+                </a>
+              </th>
+              <th class="w-10">Ordering
+                <a href="?sortField=ordering&sortOrder=<%= sortField === "ordering" && sortOrder === "asc" ? "desc" : "asc"%>&search=<%= search || ''%>&page=<%= pagination.currentPage %>">
+                  <% if (sortField === "ordering") { %>
+                    <i class="fas fa-sort-<%= sortOrder === "asc"? "up" : "down" %>" ></i>
+                  <%} else {%>
+                    <i class="fas fa-sort"></i>
+                  <%}%>
+                </a>
+              </th>
+              <th class="w-15">Created</th>
+              <th class="w-15">Modified</th>
+              <th class="w-10">Actions</th>
+          </tr>
+      </thead>
+      <tbody>
+        <% items.forEach((item, index) => { %>
+          <tr>
+            <td><input type="checkbox" name="selectedItems[]" value="<%= item._id %>" class="select-item"></td>
+            <td><%= index + 1 %></td>
+            <td class="text-truncate"> <%=item.name %> </td>
+            <td class="text-truncate"> <%=item.slug %> </td>
+            <td>
+              <%- include('../helpers/statusHelper', {status: item.status, item: item, collection: "category"}) %>
+            </td>
+            <td><input type="number" name="ordering[<%= item._id %>]" value="<%=item.ordering %>"></td>
+            <td class="text-truncate">
+              <% if (item.created) { %>
+                  <strong>By:</strong> <%= item.created.user_name %> <br>
+                  <strong>Time:</strong> <%= item.created.time %>
+              <% } else { %>
+                  N/A
+              <% } %>
+            </td>
+            <td class="text-truncate">
+                <% if (item.modified) { %>
+                    <strong>By:</strong> <%= item.modified.user_name %> <br>
+                    <strong>Time:</strong> <%= item.modified.time %>
+                <% } else { %>
+                    N/A
+                <% } %>
+            </td>
+            <td>
+                <a href="/admin/category/form/<%= item._id%>" class="btn btn-warning btn-sm edit-btn">Edit</a>
+                <a href="/admin/category/delete/<%= item._id%>" class="btn btn-danger btn-sm delete-btn"
+                  onclick="return confirm('Are you sure you want to delete this category?')">
+                  Delete</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+  </table>
+</form>
+
+<!-- Pagination -->
+<%- include('../helpers/pagination')%>
+
+<script src="/js/bulk_action.js"></script>

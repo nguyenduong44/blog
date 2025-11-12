@@ -1,0 +1,13 @@
+<% if (status === "inactive") { %>
+  <a href="/admin/<%= collection %>/change-status/<%= item._id%>/<%= item.status%>">
+    <span class="badge bg-warning">Inactive</span>
+  </a>
+<% } else if (status === "active") { %>
+  <a href="/admin/<%= collection %>/change-status/<%= item._id%>/<%= item.status%>">
+    <span class="badge bg-success">Active</span>
+  </a>
+<% } else { %>
+  <a href="#">
+    <span class="badge bg-Secondary">Unknown</span>
+  </a>
+<% } %>

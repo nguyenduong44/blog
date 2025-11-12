@@ -1,0 +1,140 @@
+<h2>Group Management</h2>
+<%- include('../helpers/flash') %>
+
+
+<!-- Search & Filter with Sort -->
+<div class="d-flex justify-content-between mb-3">
+  <form action="/admin/groups/<%= currentStatus%>" method="GET" class="d-flex gap-2 align-items-center w-100">
+    <input type="hidden" name="sortField" value="">
+    <input type="hidden" name="sortOrder" value="">
+    <input
+      type="text"
+      id="search"
+      name="search"
+      value="<%= search || '' %>"
+      class="form-control w-50"
+      placeholder="Search product..."
+    />
+    <div class="d-flex align-items-center ms-2">
+      <label class="me-2">Sort by:</label>
+      <div class="btn-group">
+        <!-- TODO -->
+        <%- include('../helpers/filter-statusHelper', {statusFilter}) %>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary ms-2">Search</button>
+    <% if (search) { %>
+      <a href="/admin/groups/<%= currentStatus%>" class="btn btn-danger">Clear</a>
+    <% } %>
+  </form>
+</div>
+
+  <!-- Add group button -->
+  <div class="d-flex justify-content-end mb-3">
+    <a href="/admin/groups/form" class="btn btn-outline-primary">Add Group</a>
+  </div>
+
+
+<!-- Bulk Action Form -->
+<form action="/admin/groups/bulk-action" method="POST" data-bulk-form>
+  <div class="d-flex gap-2 mb-2">
+    <select name="bulkAction" class="form-select w-25">
+      <option value="">Bulk Action</option>
+      <option value="active">Set Active</option>
+      <option value="inactive">Set Inactive</option>
+      <option value="reorder">Change Ordering</option>
+      <option value="delete">Delete</option>
+    </select>
+    <button type="submit" class="btn btn-secondary actionButton">Apply</button>
+  </div>
+
+  <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th><input type="checkbox" id="select-all"></th>
+        <th>ID</th>
+        <th>Group Name
+          <a href="?sortField=name&sortOrder=<%= sortField === "name" && sortOrder === "asc" ? "desc" : "asc"%>&search=<%= search || ''%>&page=<%= pagination.currentPage %>" >
+            <% if (sortField === "name") { %>
+              <i class="fas fa-sort-<%= sortOrder === "asc"? "up" : "down" %>" ></i>
+            <%} else {%>
+              <i class="fas fa-sort"></i>
+            <%}%>
+          </a>
+        </th>
+        <th>ACP</th>
+        <th>Status
+          <a href="?sortField=status&sortOrder=<%= sortField === "status" && sortOrder === "asc" ? "desc" : "asc"%>&search=<%= search || ''%>&page=<%= pagination.currentPage %>">
+            <% if (sortField === "status") { %>
+              <i class="fas fa-sort-<%= sortOrder === "asc"? "up" : "down" %>" ></i>
+            <%} else {%>
+              <i class="fas fa-sort"></i>
+            <%}%>
+          </a>
+        </th>
+        <th>Ordering
+          <a href="?sortField=ordering&sortOrder=<%= sortField === "ordering" && sortOrder === "asc" ? "desc" : "asc"%>&search=<%= search || ''%>&page=<%= pagination.currentPage %>">
+            <% if (sortField === "ordering") { %>
+              <i class="fas fa-sort-<%= sortOrder === "asc"? "up" : "down" %>" ></i>
+            <%} else {%>
+              <i class="fas fa-sort"></i>
+            <%}%>
+          </a>
+        </th>
+        <th>Created</th>
+        <th>Modified</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% items.forEach((group, index) => { %>
+        <tr>
+          <td><input type="checkbox" name="selectedItems[]" value="<%= group._id %>" class="select-item"></td>
+          <td><%= index + 1 %></td>
+          <td class="text-truncate"><%= group.name %></td>
+          <td>
+            <input type="checkbox" class="acp-toggle" data-id="<%= group._id%>"
+            <%= group.acp ? 'checked' : '' %>>
+          </td>
+          <td>
+            <%- include('../helpers/statusHelper', {status: group.status, item: group, collection: "groups"}) %>
+          </td>
+          <td><input type="number" name="ordering[<%= group._id %>]" value="<%= group.ordering || 0 %>"></td>
+          <td class="text-truncate">
+            <% if (group.created) { %>
+              <strong>By:</strong> <%= group.created.user_name %><br>
+              <strong>Time:</strong> <%= group.created.time %>
+            <% } else { %>
+              N/A
+            <% } %>
+          </td>
+          <td class="text-truncate">
+            <% if (group.modified) { %>
+              <strong>By:</strong> <%= group.modified.user_name %><br>
+              <strong>Time:</strong> <%= group.modified.time %>
+            <% } else { %>
+              N/A
+            <% } %>
+          </td>
+          <td>
+            <a href="/admin/groups/form/<%= group._id %>" class="btn btn-warning btn-sm">Edit</a>
+            <a href="/admin/groups/delete/<%= group._id %>" class="btn btn-danger btn-sm"
+              onclick="return confirm('Are you sure you want to delete this group?')">Delete</a>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</form>
+
+<%- include('../helpers/pagination.ejs')%>
+
+<script src="/js/bulk_action.js"></script>
+<script>
+  document.querySelectorAll('.acp-toggle').forEach(item => {
+  item.addEventListener('change', () => {
+    const id = item.getAttribute('data-id');
+    window.location.href = `/admin/groups/toggle-acp/${id}`;
+  });
+});
+</script>

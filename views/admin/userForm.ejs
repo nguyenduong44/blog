@@ -1,0 +1,89 @@
+<main class="container">
+  <h2> <%= title%> </h2>
+        
+  <% if (error_msg && error_msg.length > 0) { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <%- error_msg[0] %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <form action="<%= action%>" method="POST" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label for="name" class="form-label">Username</label>
+      <input type="text" id="username" name="username" class="form-control" value="<%= item?.username %>"/>
+    </div>
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Password</label>
+      <input type="password" id="password" name="password" class="form-control" value="<%= item?.password%>"/>
+    </div>
+
+    <div class="mb-3">
+      <label for="formFile" class="form-label">Avatar</label>
+      <div class="mb-2">
+        <img id="previewImage"
+          src="<%= item?.avatar ? item.avatar : '/uploads/users/no-avatar.jpg' %>" 
+          alt="Preview"
+          style = "<%= item?.avatar ? '' : 'display: none;'%> max-width: 150px;"
+        >
+      </div>    
+      <input class="form-control" type="file" id="formFile" name="avatar">
+    </div>
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Full Name</label>
+      <input type="text" id="fullName" name="fullName" class="form-control" value="<%= item?.fullName%>"/>
+    </div>
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Email</label>
+      <input type="text" id="email" name="email" class="form-control" value="<%= item?.email%>"/>
+    </div>
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Group</label>
+      <select name="group" id="group" class="form-control">
+        <option value="">-- Chọn group --</option>
+        <% groups.forEach(g => { %>
+          <option value="<%= g._id %>" <%= item.group && item.group.toString() === g._id.toString() ? 'selected' : '' %>>
+            <%= g.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="status" class="form-label">Status</label>
+      <select id="status" name="status" class="form-select" >
+        <option value="active" <%= item?.status === 'active' ? "selected" : ""%> >Active</option>
+        <option value="inactive" <%= item?.status === 'inactive' ? "selected" : ""%> >Inactive</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-success"> <%= buttonText%> </button>
+    <a href="/admin/user" class="btn btn-secondary">Cancel</a>
+  </form>
+</main>
+
+
+<script>
+  CKEDITOR.replace( 'editor1' );
+  const fileInput = document.getElementById("formFile");
+  const previewImg = document.getElementById("previewImage");
+
+  fileInput.addEventListener("change", function (event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        previewImg.src = e.target.result;
+        previewImg.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    } else {
+      previewImg.src = "#";
+      previewImg.style.display = "none";
+    }
+  });
+</script>

@@ -1,0 +1,72 @@
+<% 
+  const sortLink = `&sortField=${sortField}&sortOrder=${sortOrder}`
+%>
+<div class="card p-3 mb-4 bg-body">
+  <div class="pagination-info mb-2 text-center">
+    <h5 class="text-primary mb-1">Pagination</h5>
+    <p>Number of elements on the page: <strong><%= pagination.totalItemsPerPage%></strong></p>
+    <p>Showing <strong><%= pagination.startItem%> </strong> to <strong><%= pagination.endItem%></strong> of <strong><%= pagination.totalItems%></strong> entries</p>
+  </div>
+
+  <nav aria-label="Page navigation" class="mb-2">
+    <ul class="pagination justify-content-center">
+      <!-- Start -->
+      <li class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>">
+        <a class="page-link" href='?page=1&search=<%= search %><%= sortLink%>'>Start</a>
+      </li>
+  
+      <!-- Previous -->
+      <li class="page-item <%= pagination.currentPage === 1 ? 'disabled' : '' %>">
+        <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&search=<%= search %><%= sortLink%>">Previous</a>
+      </li>
+  
+      <!-- MIDDLE PAGES NUMBER -->
+      <% 
+        const totalPages = pagination.totalPages; 
+        const currentPage = pagination.currentPage;
+
+        // Luôn hiển thị trang đầu tiên
+        if (currentPage > 3) { 
+      %>
+        <li class="page-item"><a class="page-link" href="?page=1&search=<%= search %><%= sortLink%>">1</a></li>
+        <li class="page-item disabled"><a class="page-link" href="#">...</a></li>
+      <% 
+        }
+
+        // Hiển thị tối đa 5 trang quanh trang hiện tại
+        const start = Math.max(1, currentPage - 2);
+        const end = Math.min(totalPages, currentPage + 2);
+
+        for (let i = start; i <= end; i++) { 
+      %>
+        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+          <a class="page-link" href="?page=<%= i %>&search=<%= search %><%= sortLink%>"><%= i %></a>
+        </li>
+      <% 
+        }
+
+        // Luôn hiển thị trang cuối cùng
+        if (currentPage < totalPages - 2) { 
+      %>
+        <li class="page-item disabled"><a class="page-link" href="#">...</a></li>
+        <li class="page-item"><a class="page-link" href="?page=<%= totalPages %>&search=<%= search %><%= sortLink%>"><%= totalPages %></a></li>
+      <% } %>
+  
+      <!-- Next -->
+      <li class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>">
+        <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&search=<%= search %><%= sortLink%>">Next</a>
+      </li>
+  
+      <!-- End -->
+      <li class="page-item <%= pagination.currentPage === pagination.totalPages ? 'disabled' : '' %>">
+        <a class="page-link" href="?page=<%= pagination.totalPages %>&search=<%= search %><%= sortLink%>">End</a>
+      </li>
+    </ul>
+  </nav>
+  
+
+  <div class="pagination-summary text-center">
+    <span class="badge bg-danger me-2 p-2">Total entries: <%= pagination.totalItems %></span>
+    <span class="badge bg-warning p-2">Total pages: <%= pagination.totalPages%></span>
+  </div>
+</div>

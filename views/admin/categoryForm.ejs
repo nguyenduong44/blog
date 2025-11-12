@@ -1,0 +1,47 @@
+<main class="container">
+  <h2> <%= title%> </h2>
+        
+  <% if (error_msg && error_msg.length > 0) { %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <%- error_msg[0] %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <form action="<%= action%>" method="POST">
+    <div class="mb-3">
+      <label for="name" class="form-label">Category Name</label>
+      <input type="text" id="name" name="name" class="form-control input-name-slug" value="<%= item?.name%>"  oninput="slugOnchange(this)"/>
+    </div>
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Category Slug</label>
+      <input type="text" id="slug" name="slug" class="form-control input-slug" value="<%= item?.slug%>"  />
+    </div>
+
+    <div class="mb-3">
+      <label for="status" class="form-label">Status</label>
+      <select id="status" name="status" class="form-select" >
+        <option value="active" <%= item?.status === 'active' ? "selected" : ""%> >Active</option>
+        <option value="inactive" <%= item?.status === 'inactive' ? "selected" : ""%> >Inactive</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="ordering" class="form-label">Ordering</label>
+      <input type="number" id="ordering" name="ordering" class="form-control" value="<%= item?.ordering %>" value="<%= item?.ordering%>"  />
+    </div>
+
+    <div class="mb-3">
+      <textarea name="content" id="editor1" rows="10" cols="80"><%= item?.content%></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success"> <%= buttonText%> </button>
+    <a href="/admin/category" class="btn btn-secondary">Cancel</a>
+  </form>
+</main>
+
+<script src="/js/slug.js"></script>
+<script>
+  CKEDITOR.replace( 'editor1' );
+</script>

@@ -1,0 +1,37 @@
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <!-- Logo -->
+      <a class="navbar-brand fw-bold" href="/">NewsPortal</a>
+
+      <!-- Toggle button for mobile -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navbar links -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <% categories.forEach(cat => { %>
+            <li class="nav-item">
+              <a class="nav-link" href="/category/<%= cat.slug %>"><%= cat.name %></a>
+            </li>
+          <% }) %>
+        </ul>
+
+        <!-- Search box -->
+        <form class="d-flex me-3" action="/search" method="get">
+          <input class="form-control" type="search" name="q" placeholder="Search news..." aria-label="Search">
+        </form>
+
+        <!-- User info -->
+        <% if (user) { %>
+          <div class="d-flex align-items-center">
+            <img src="<%= user.avatar %>" alt="avatar" width="30" class="rounded-circle me-2">
+            <span class="text-white"><%= user.username %></span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+</header>

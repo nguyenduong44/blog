@@ -1,0 +1,12 @@
+body {
+  font-family: Arial, sans-serif;
+}
+#sidebar {
+  width: 250px;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+}
+.container-fluid {
+  margin-left: 250px;
+}
